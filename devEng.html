@@ -61,24 +61,21 @@
         embeddedservice_bootstrap.settings.displayMode = "inline";
 
         embeddedservice_bootstrap.init(
-          "00DS800000H2hIP",
-          "Z_EC_esd_ChatMessagingChannelDeployment",
-          "https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECesdChatMessaging1779292885847",
-          {
-            scrt2URL:
-              "https://esadeus--ecdessandb.sandbox.my.salesforce-scrt.com"
-          }
-        );
+  				'00DS800000H8xFd',
+  				'Z_EC_esd_ChatMessagingChannelDeployment',
+  				'https://esadeus--ecpresandb.sandbox.my.site.com/ESWZECesdChatMessaging1779295378396',
+  				{
+  					scrt2URL: 'https://esadeus--ecpresandb.sandbox.my.salesforce-scrt.com'
+  				}
+			  );
       } catch (err) {
         console.error("Error loading Embedded Messaging:", err);
       }
     }
   </script>
 
-  <script
-    type="text/javascript"
-    src="https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECesdChatMessaging1779292885847/assets/js/bootstrap.min.js"
-    onload="initEmbeddedMessaging()">
+  
+  <script type='text/javascript' src='https://esadeus--ecpresandb.sandbox.my.site.com/ESWZECesdChatMessaging1779295378396/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
   </script>
 </body>
 </html>
