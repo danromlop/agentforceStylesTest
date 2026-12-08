@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript Developer Practice Lab</title>
+  <style>
+    :root{--ink:#17202b;--muted:#667085;--paper:#f6f7fb;--card:#fff;--line:#e4e7ec;--blue:#315cf5;--green:#14804a;--red:#c93636;--shadow:0 18px 50px #19234d14}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef2ff,#f8fafc 48%,#eefbf5);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:980px;margin:auto;padding:28px 18px 60px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:22px}
+    h1{font-size:clamp(28px,5vw,46px);line-height:1.04;margin:7px 0 10px;letter-spacing:-.04em}.eyebrow{color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:.13em;font-size:12px}.sub{color:var(--muted);max-width:650px;margin:0}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.pill{background:#ffffffb8;border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px}.pill b{color:var(--ink)}
+    .card{background:var(--card);border:1px solid #fff;border-radius:22px;box-shadow:var(--shadow);padding:clamp(20px,4vw,36px)}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:14px;margin-bottom:18px}
+    .bar{height:8px;background:#edf0f7;border-radius:99px;overflow:hidden;margin-bottom:28px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#7d6bff);transition:width .25s}
+    .prompt{font-size:21px;line-height:1.42;white-space:pre-wrap;margin:0 0 23px}.hint{font-size:13px;color:var(--muted);margin:-12px 0 15px}
+    .options{display:grid;gap:11px}.option{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px 15px;cursor:pointer;transition:.16s;background:#fff}.option:hover{border-color:#9aaafb;background:#f8f9ff}.option input{accent-color:var(--blue);margin-top:5px;flex:0 0 auto}.letter{font-weight:800;color:var(--blue)}.option.disabled{cursor:default}.option.correct{border-color:#7bd4a4;background:#effbf4}.option.wrong{border-color:#f0a3a3;background:#fff3f3}
+    button{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer;background:var(--blue);color:white;box-shadow:0 5px 15px #315cf533}button.secondary{color:var(--ink);background:#edf0f7;box-shadow:none}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:25px;flex-wrap:wrap}
+    .feedback{border-radius:14px;padding:14px 16px;margin-top:20px}.feedback.good{background:#effbf4;color:var(--green)}.feedback.bad{background:#fff3f3;color:var(--red)}.explanation{color:var(--ink);margin-top:5px}
+    .done{text-align:center}.done h2{font-size:34px;margin:0 0 8px}.score{font-size:56px;font-weight:850;letter-spacing:-.06em;margin:12px}.sources{margin-top:22px}.sources summary{cursor:pointer;font-weight:750}.sources a{color:var(--blue);display:inline-block;margin:10px 16px 0 0}
+    @media(max-width:620px){.hero{display:block}.hero button{margin-top:16px}.actions button{flex:1}.prompt{font-size:18px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero"><div><div class="eyebrow">JavaScript Developer</div><h1>Practice Lab</h1><p class="sub">154 multiple-choice questions gathered from the five study PDFs. Every question gives instant feedback, and missed questions return in a retry round.</p></div><button class="secondary" id="restart">New shuffled test</button></header>
+  <div class="stats"><span class="pill">Question <b id="count">1 / 154</b></span><span class="pill">Correct <b id="score">0</b></span><span class="pill">Missed <b id="missed">0</b></span></div>
+  <section id="app"></section>
+  <details class="sources"><summary>Open the five source PDFs (including code screenshots)</summary>
+    <a href="Salesforce Certified Java Script Java Script Developer- Master.pdf" target="_blank">Master study guide</a>
+    <a href="Set 1_95%.pdf" target="_blank">Set 1</a><a href="Set 2_90%.pdf" target="_blank">Set 2</a><a href="Set 3_85%.pdf" target="_blank">Set 3</a><a href="Set 4_81%.pdf" target="_blank">Set 4</a>
+  </details>
+</main>
+<script src="quiz-data-exact.js"></script>
+<script>
+const $=s=>document.querySelector(s), app=$('#app'); let order=[], index=0, score=0, missed=[], answered=false, retry=false;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(isRetry=false){retry=isRetry;order=shuffle(isRetry?missed:window.QUIZ_DATA);index=0;score=0;missed=[];answered=false;render()}
+function render(){if(index>=order.length)return finish();let q=order[index];answered=false;$('#count').textContent=`${index+1} / ${order.length}${retry?' Â· retry':''}`;$('#score').textContent=score;$('#missed').textContent=missed.length;
+ app.innerHTML=`<article class="card"><div class="topline"><span>Source question ${q.id}</span><span>${q.answers.length>1?'Choose '+q.answers.length:'Choose 1'} option${q.answers.length>1?'s':''}</span></div><div class="bar"><i style="width:${(index/order.length)*100}%"></i></div><h2 class="prompt">${esc(q.prompt)}</h2><p class="hint">${q.answers.length>1?'Select all that apply.':'Select the best answer.'}</p><div class="options">${shuffle(q.options).map(o=>`<label class="option" data-id="${o.id}"><input type="${q.answers.length>1?'checkbox':'radio'}" name="answer" value="${o.id}"><span class="letter">${o.id}</span><span>${esc(o.text)}</span></label>`).join('')}</div><div id="feedback"></div><div class="actions"><button class="secondary" id="skip">Skip</button><button id="submit">Check answer</button></div></article>`;
+ $('#submit').onclick=check;$('#skip').onclick=()=>{missed.push(q);index++;render()}}
+function check(){if(answered)return;let q=order[index], picked=[...document.querySelectorAll('input:checked')].map(x=>x.value).sort(), correct=[...q.answers].sort(), ok=picked.length===correct.length&&picked.every((x,i)=>x===correct[i]);if(!picked.length)return;answered=true;if(ok)score++;else missed.push(q);document.querySelectorAll('.option').forEach(el=>{let id=el.dataset.id;el.classList.add(correct.includes(id)?'correct':picked.includes(id)?'wrong':'disabled');el.querySelector('input').disabled=true});$('#feedback').innerHTML=`<div class="feedback ${ok?'good':'bad'}"><strong>${ok?'Correct!':'Not quite.'}</strong>${ok?'':' Correct answer: '+correct.join(', ')}<div class="explanation">${esc(q.explanation||'Review the source PDF for the code reasoning.')}</div></div>`;$('#submit').textContent=index===order.length-1?'See results':'Next question';$('#submit').onclick=()=>{index++;render()};$('#score').textContent=score;$('#missed').textContent=missed.length}
+function finish(){let hasRetry=missed.length>0;app.innerHTML=`<article class="card done"><div class="eyebrow">${retry?'Retry round complete':'Test complete'}</div><h2>${hasRetry?'Good workâ€”keep sharpening it.':'Excellent work!'}</h2><div class="score">${score} / ${order.length}</div><p>${hasRetry?`${missed.length} question${missed.length===1?'':'s'} need another try.`:'You cleared this round with no missed questions.'}</p><div class="actions" style="justify-content:center"><button id="again">New shuffled test</button>${hasRetry?'<button class="secondary" id="retry">Retry missed questions</button>':''}</div></article>`;$('#again').onclick=()=>start(false);if(hasRetry)$('#retry').onclick=()=>start(true);$('#count').textContent=`${order.length} / ${order.length}`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#restart').onclick=()=>start(false);start(false);
+</script>
+</body>
+</html>
+
