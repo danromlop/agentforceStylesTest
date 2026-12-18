@@ -20,7 +20,19 @@
   <script type='text/javascript'>
   	function initEmbeddedMessaging() {
   		try {
-	
+			
+		  window.addEventListener('onEmbeddedMessageSent', function () {
+		    var iframe = document.getElementById('embeddedMessagingFrame');
+		
+		    if (iframe && iframe.contentWindow) {
+		      iframe.contentWindow.postMessage(
+		        'CHECK_SATISFACTION_SURVEY',
+		        'https://esadeus--ecdessandb.sandbox.my.site.com'
+		      );
+		    }
+		  });
+		
+			
         window.addEventListener("onEmbeddedMessagingReady", e => {
         				embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({
         					"Username": 'AjOsStvRtltVhNMpKE/uOud2RmbOwSgeWoBhz4i7K04=',      	//   nxknhxUR4rPcMB6O58VfWvqo582mHAkA+lz6uTaiueY=
