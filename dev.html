@@ -21,6 +21,10 @@
   function postToEmbeddedDeployment(message) {
     var iframe = document.getElementById('embeddedMessagingFrame');
 
+	if (!iframe || !iframe.contentWindow || !iframe.src) {
+		return;
+  	}
+
     var deploymentOrigin = new URL(iframe.src).origin;
 
     iframe.contentWindow.postMessage(message, deploymentOrigin);
