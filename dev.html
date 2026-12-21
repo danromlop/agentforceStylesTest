@@ -49,11 +49,6 @@
     resetEmbeddedChatLock
   );
 
-  window.addEventListener(
-    'onEmbeddedMessagingSessionStatusUpdated',
-    resetEmbeddedChatLock
-  );
-
   function initEmbeddedMessaging() {
     try {
       window.addEventListener('onEmbeddedMessageSent', function () {
