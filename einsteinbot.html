@@ -17,30 +17,64 @@
     </div> 
 
 
-  <script type='text/javascript'>
-	function initEmbeddedMessaging() {
-		try {
-	 		window.addEventListener("onEmbeddedMessagingReady", e => {
-        				embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({
-        					"Username": 'dromera@ayesa-digital.com',      	
-        				});
-						embedded_svc.settings.defaultMinimizedText = "Tu texto personalizado";
-            		});
-			embeddedservice_bootstrap.settings.language = 'en_US';
-			embeddedservice_bootstrap.init(
-				'00DS800000H2hIP',
-				'Z_EC_mch_routeToASAAgent',
-				'https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECmchrouteToASAAge1777381921053',
-				{
-					scrt2URL: 'https://esadeus--ecdessandb.sandbox.my.salesforce-scrt.com'
-				}
-			);
-		} catch (err) {
-			console.error('Error loading Embedded Messaging: ', err);
-		}
-	};
+<script>
+  function postToEmbeddedDeployment(message) {
+    var iframe = document.getElementById('embeddedMessagingFrame');
+
+	if (!iframe || !iframe.contentWindow || !iframe.src) {
+		return;
+  	}
+
+    var deploymentOrigin = new URL(iframe.src).origin;
+
+    iframe.contentWindow.postMessage(message, deploymentOrigin);
+  }
+
+  function resetEmbeddedChatLock() {
+
+    postToEmbeddedDeployment({
+      type: 'RESET_CHAT_LOCK'
+    });
+  }
+
+  window.addEventListener(
+    'onEmbeddedMessagingConversationStarted',
+    resetEmbeddedChatLock
+  );
+
+  window.addEventListener(
+    'onEmbeddedMessagingConversationClosed',
+    resetEmbeddedChatLock
+  );
+
+  function initEmbeddedMessaging() {
+    try {
+      window.addEventListener('onEmbeddedMessagingReady', function () {
+        embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({
+          Username: 'AjOsStvRtltVhNMpKE/uOud2RmbOwSgeWoBhz4i7K04='
+        });
+      });
+
+      embeddedservice_bootstrap.settings.language = 'es';
+
+      embeddedservice_bootstrap.init(
+        '00DS800000H8xFd',
+        'Z_EC_esd_ChatMessagingChannelDeployment',
+        'https://esadeus--ecpresandb.sandbox.my.site.com/ESWZECesdChatMessaging1779295378396',
+        {
+          scrt2URL: 'https://esadeus--ecpresandb.sandbox.my.salesforce-scrt.com'
+        }
+      );
+    } catch (err) {
+      console.error(
+        '[Host] Error loading Embedded Messaging:',
+        err
+      );
+    }
+  }
 </script>
-<script type='text/javascript' src='https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECmchrouteToASAAge1777381921053/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
+
+<script type='text/javascript' src='https://esadeus--ecpresandb.sandbox.my.site.com/ESWZECesdChatMessaging1779295378396/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
   
 
 	<meta name="referrer" content="no-referrer-when-downgrade">
