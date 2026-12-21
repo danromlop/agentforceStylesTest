@@ -18,6 +18,29 @@
 
 
   <script type='text/javascript'>
+	var iframe = document.getElementById('embeddedMessagingFrame');
+	var deploymentOrigin = new URL(iframe.src).origin;
+	
+	iframe.contentWindow.postMessage(
+	  { type: 'RESET_CHAT_LOCK' },
+	  deploymentOrigin
+	);
+
+	  window.addEventListener(
+	    'onEmbeddedMessagingConversationStarted',
+	    resetEmbeddedChatLock
+	  );
+	
+	  window.addEventListener(
+	    'onEmbeddedMessagingConversationClosed',
+	    resetEmbeddedChatLock
+	  );
+	
+	  window.addEventListener(
+	    'onEmbeddedMessagingSessionStatusUpdated',
+	    resetEmbeddedChatLock
+	  );
+	  
   	function initEmbeddedMessaging() {
   		try {
 			
