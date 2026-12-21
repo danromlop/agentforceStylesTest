@@ -17,66 +17,84 @@
     </div> 
 
 
-  <script type='text/javascript'>
-	var iframe = document.getElementById('embeddedMessagingFrame');
-	var deploymentOrigin = new URL(iframe.src).origin;
-	
-	iframe.contentWindow.postMessage(
-	  { type: 'RESET_CHAT_LOCK' },
-	  deploymentOrigin
-	);
+  <script>
+  function postToEmbeddedDeployment(message) {
+    var iframe = document.getElementById('embeddedMessagingFrame');
 
-	  window.addEventListener(
-	    'onEmbeddedMessagingConversationStarted',
-	    resetEmbeddedChatLock
-	  );
-	
-	  window.addEventListener(
-	    'onEmbeddedMessagingConversationClosed',
-	    resetEmbeddedChatLock
-	  );
-	
-	  window.addEventListener(
-	    'onEmbeddedMessagingSessionStatusUpdated',
-	    resetEmbeddedChatLock
-	  );
-	  
-  	function initEmbeddedMessaging() {
-  		try {
-			
-		  window.addEventListener('onEmbeddedMessageSent', function () {
-		    var iframe = document.getElementById('embeddedMessagingFrame');
-		
-		    if (iframe && iframe.contentWindow) {
-		      iframe.contentWindow.postMessage(
-		        'CHECK_SATISFACTION_SURVEY',
-		        'https://esadeus--ecdessandb.sandbox.my.site.com'
-		      );
-		    }
-		  });
-		
-			
-        window.addEventListener("onEmbeddedMessagingReady", e => {
-        				embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({
-        					"Username": 'AjOsStvRtltVhNMpKE/uOud2RmbOwSgeWoBhz4i7K04=',      	//   nxknhxUR4rPcMB6O58VfWvqo582mHAkA+lz6uTaiueY=
-        				});
-            });
-  			embeddedservice_bootstrap.settings.language = 'es'; // For example, enter 'en' or 'en-US'
-  
-  			embeddedservice_bootstrap.init(
-  				'00DS800000H2hIP',
-  				'Z_EC_esd_ChatMessagingChannelDeployment',
-  				'https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECesdChatMessaging1779292885847',
-  				{
-  					scrt2URL: 'https://esadeus--ecdessandb.sandbox.my.salesforce-scrt.com'
-  				}
-  			);
-  		} catch (err) {
-  			console.error('Error loading Embedded Messaging: ', err);
-  		}
-  	};
-  </script>
-  <script type='text/javascript' src='https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECesdChatMessaging1779292885847/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
+    if (!iframe || !iframe.contentWindow || !iframe.src) {
+      console.warn('[Host] El iframe todavía no está disponible');
+      return;
+    }
+
+    var deploymentOrigin = new URL(iframe.src).origin;
+
+    iframe.contentWindow.postMessage(message, deploymentOrigin);
+  }
+
+  function resetEmbeddedChatLock() {
+    console.log('[Host] Reseteando bloqueo del deployment');
+
+    postToEmbeddedDeployment({
+      type: 'RESET_CHAT_LOCK'
+    });
+  }
+
+  window.addEventListener(
+    'onEmbeddedMessagingConversationStarted',
+    resetEmbeddedChatLock
+  );
+
+  window.addEventListener(
+    'onEmbeddedMessagingConversationClosed',
+    resetEmbeddedChatLock
+  );
+
+  window.addEventListener(
+    'onEmbeddedMessagingSessionStatusUpdated',
+    resetEmbeddedChatLock
+  );
+
+  function initEmbeddedMessaging() {
+    try {
+      window.addEventListener('onEmbeddedMessageSent', function () {
+        postToEmbeddedDeployment({
+          type: 'CHECK_SATISFACTION_SURVEY'
+        });
+      });
+
+      window.addEventListener('onEmbeddedMessagingReady', function () {
+        embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({
+          Username: 'AjOsStvRtltVhNMpKE/uOud2RmbOwSgeWoBhz4i7K04='
+        });
+
+        console.log('[Host] Embedded Messaging preparado');
+      });
+
+      embeddedservice_bootstrap.settings.language = 'es';
+
+      embeddedservice_bootstrap.init(
+        '00DS800000H2hIP',
+        'Z_EC_esd_ChatMessagingChannelDeployment',
+        'https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECesdChatMessaging1779292885847',
+        {
+          scrt2URL:
+            'https://esadeus--ecdessandb.sandbox.my.salesforce-scrt.com'
+        }
+      );
+    } catch (err) {
+      console.error(
+        '[Host] Error loading Embedded Messaging:',
+        err
+      );
+    }
+  }
+</script>
+
+<script
+  type="text/javascript"
+  src="https://esadeus--ecdessandb.sandbox.my.site.com/ESWZECesdChatMessaging1779292885847/assets/js/bootstrap.min.js"
+  onload="initEmbeddedMessaging()">
+</script>
   
 
 	<meta name="referrer" content="no-referrer-when-downgrade">
