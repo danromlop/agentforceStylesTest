@@ -45,12 +45,6 @@
 
   function initEmbeddedMessaging() {
     try {
-      window.addEventListener('onEmbeddedMessageSent', function () {
-        postToEmbeddedDeployment({
-          type: 'CHECK_SATISFACTION_SURVEY'
-        });
-      });
-
       window.addEventListener('onEmbeddedMessagingReady', function () {
         embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({
           Username: 'AjOsStvRtltVhNMpKE/uOud2RmbOwSgeWoBhz4i7K04='
