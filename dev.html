@@ -21,18 +21,12 @@
   function postToEmbeddedDeployment(message) {
     var iframe = document.getElementById('embeddedMessagingFrame');
 
-    if (!iframe || !iframe.contentWindow || !iframe.src) {
-      console.warn('[Host] El iframe todavía no está disponible');
-      return;
-    }
-
     var deploymentOrigin = new URL(iframe.src).origin;
 
     iframe.contentWindow.postMessage(message, deploymentOrigin);
   }
 
   function resetEmbeddedChatLock() {
-    console.log('[Host] Reseteando bloqueo del deployment');
 
     postToEmbeddedDeployment({
       type: 'RESET_CHAT_LOCK'
@@ -61,8 +55,6 @@
         embeddedservice_bootstrap.prechatAPI.setHiddenPrechatFields({
           Username: 'AjOsStvRtltVhNMpKE/uOud2RmbOwSgeWoBhz4i7K04='
         });
-
-        console.log('[Host] Embedded Messaging preparado');
       });
 
       embeddedservice_bootstrap.settings.language = 'es';
